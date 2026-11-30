@@ -16,8 +16,24 @@ artifacts:
 variables:
   catalog:
     description: The catalog to use
+    default: shopsmart
   schema:
     description: The schema to use
+  bronze_schema:
+    description: Raw data layer schema in the shopsmart catalog
+    default: bronze
+  silver_schema:
+    description: Cleaned and validated data schema in the shopsmart catalog
+    default: silver
+  gold_schema:
+    description: Business-ready aggregated data schema in the shopsmart catalog
+    default: gold
+  staging_schema:
+    description: Landing zone schema for source data in the shopsmart catalog
+    default: staging
+  analytics_schema:
+    description: Reports and analytical datasets schema in the shopsmart catalog
+    default: analytics
 
 targets:
   dev:

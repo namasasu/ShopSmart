@@ -7,6 +7,14 @@ resources:
       catalog: ${var.catalog}
       schema: ${var.schema}
       serverless: true
+      # shopsmart catalog and its layer schemas, available to pipeline code via spark.conf
+      configuration:
+        catalog: ${var.catalog}
+        staging_schema: ${var.staging_schema}
+        bronze_schema: ${var.bronze_schema}
+        silver_schema: ${var.silver_schema}
+        gold_schema: ${var.gold_schema}
+        analytics_schema: ${var.analytics_schema}
       root_path: "../src/default_etl"
 
       libraries:

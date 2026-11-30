@@ -20,6 +20,17 @@ resources:
           default: ${var.catalog}
         - name: schema
           default: ${var.schema}
+        # shopsmart layer schemas, available to tasks via parameters/widgets
+        - name: staging_schema
+          default: ${var.staging_schema}
+        - name: bronze_schema
+          default: ${var.bronze_schema}
+        - name: silver_schema
+          default: ${var.silver_schema}
+        - name: gold_schema
+          default: ${var.gold_schema}
+        - name: analytics_schema
+          default: ${var.analytics_schema}
 
       tasks:
         - task_key: notebook_task
