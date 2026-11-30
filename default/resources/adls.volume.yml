@@ -1,0 +1,22 @@
+# ADLS Gen2 external volume (Unity Catalog-governed access to ADLS data).
+#
+# Everything below is commented out until ADLS Gen2 is ready. To enable:
+#   1. Create a storage credential and external location in the workspace that
+#      covers 'abfss://<container>@<storage-account>.dfs.core.windows.net/'
+#   2. Uncomment the adls_* variables in databricks.yml
+#   3. Uncomment the resources block below, then deploy the bundle
+#
+# After it exists, pipeline code reads ADLS files through the volume path, e.g.:
+#   spark.read.table("shopsmart.bronze.<table>") for tables, or
+#   dbutils.fs.ls("/Volumes/shopsmart/bronze/adls_raw/") / Auto Loader
+#   .load("/Volumes/shopsmart/bronze/adls_raw/...") for raw files.
+
+# resources:
+#   volumes:
+#     adls_raw:
+#       catalog_name: ${var.catalog}
+#       schema_name: ${var.bronze_schema}
+#       name: adls_raw
+#       volume_type: EXTERNAL
+#       storage_location: abfss://${var.adls_container}@${var.adls_storage_account}.dfs.core.windows.net/raw/
+#       comment: External volume over ADLS Gen2 raw data landing zone

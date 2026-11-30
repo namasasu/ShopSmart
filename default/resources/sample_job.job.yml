@@ -31,6 +31,9 @@ resources:
           default: ${var.gold_schema}
         - name: analytics_schema
           default: ${var.analytics_schema}
+        # ADLS Gen2 (uncomment together with the adls_* variables in databricks.yml when ready):
+        # - name: adls_root_path
+        #   default: ${var.adls_root_path}
 
       tasks:
         - task_key: notebook_task

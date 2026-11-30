@@ -34,6 +34,18 @@ variables:
   analytics_schema:
     description: Reports and analytical datasets schema in the shopsmart catalog
     default: analytics
+  # --- ADLS Gen2 references: uncomment when the storage account is ready ---
+  # Also uncomment the adls_root_path entries in resources/default_etl.pipeline.yml
+  # and resources/sample_job.job.yml, plus resources/adls.volume.yml if using a volume.
+  # adls_storage_account:
+  #   description: ADLS Gen2 storage account name for external/raw data
+  #   default: shopsmartadls
+  # adls_container:
+  #   description: ADLS Gen2 container name for external/raw data
+  #   default: data
+  # adls_root_path:
+  #   description: Root ABFSS path for ADLS Gen2 data
+  #   default: abfss://data@shopsmartadls.dfs.core.windows.net/
 
 targets:
   dev:
