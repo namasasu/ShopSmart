@@ -12,9 +12,9 @@ This folder defines all source code for the default pipeline:
 To get started, go to the `transformations` folder -- most of the relevant source code lives there:
 
 * By convention, every dataset under `transformations` is in a separate file.
-* Take a look at the sample called "sample_trips_default.py" to get familiar with the syntax.
+* Take a look at "loyalty_members_snapshot.py" and "loyalty_tier_summary.py" to get familiar with the syntax.
   Read more about the syntax at https://docs.databricks.com/dlt/python-ref.html.
 * If you're using the workspace UI, use `Run file` to run and preview a single transformation.
-* If you're using the CLI, use `databricks bundle run default_etl --refresh sample_trips_default` to run a single transformation.
+* If you're using the CLI, use `databricks bundle run default_etl --refresh loyalty_members_snapshot` to run a single transformation.
 
 For more tutorials and reference material, see https://docs.databricks.com/dlt.
