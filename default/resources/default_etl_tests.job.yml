@@ -1,0 +1,91 @@
+# The consolidated daily ShopSmart ETL + test job (05:00 SAST, after the 04:00
+# Fivetran staging load). Absorbs the former shopsmart_etl job: the notebook
+# preview and the loyalty wheel run alongside the two pipeline refresh tasks
+# (medallion ShopSmart Data Pipeline + default_etl loyalty pipeline), and the
+# checks task runs only after BOTH pipeline updates COMPLETED. A failed check
+# (or a failed pipeline update) fails the job and sends the on_failure email.
+
+resources:
+  jobs:
+    default_etl_tests:
+      name: default_etl_tests
+
+      # A run refreshes pipelines, which accept only one update at a time; queue
+      # any extra runs instead of letting them collide ("Pipeline update already
+      # in progress").
+      max_concurrent_runs: 1
+
+      email_notifications:
+        on_failure:
+          - namasasutatenda@gmail.com
+
+      # Daily 05:00 SAST: one hour after the 04:00 Fivetran staging load, so the
+      # refresh tasks pick up fresh data and the checks validate it; runs before
+      # the 06:30 DQ dataset checks.
+      schedule:
+        quartz_cron_expression: "0 0 5 * * ?"
+        timezone_id: Africa/Johannesburg
+        pause_status: UNPAUSED
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: staging_schema
+          default: ${var.staging_schema}
+
+      tasks:
+        # --- former shopsmart_etl tasks ---
+        - task_key: notebook_task
+          notebook_task:
+            notebook_path: ../src/sample_notebook.ipynb
+        - task_key: python_wheel_task
+          depends_on:
+            - task_key: notebook_task
+          python_wheel_task:
+            package_name: default
+            entry_point: main
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--staging-schema"
+              - "${var.staging_schema}"
+          environment_key: default
+        # --- pipeline refresh tasks ---
+        # ShopSmart Data Pipeline: production medallion ETL (id 4a194eed…), not a bundle
+        # resource, so it is referenced by pipeline id. Refreshes in parallel with the rest.
+        - task_key: refresh_shopsmart_data_pipeline
+          pipeline_task:
+            pipeline_id: 4a194eed-eb44-426d-9c9d-b2fc2ef9f1b0
+        - task_key: refresh_default_etl
+          depends_on:
+            - task_key: notebook_task
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.default_etl.id}
+        # --- checks, only after both pipeline updates completed ---
+        - task_key: run_etl_checks
+          depends_on:
+            - task_key: refresh_shopsmart_data_pipeline
+            - task_key: refresh_default_etl
+          notebook_task:
+            notebook_path: ../src/default_etl/tests/etl_pipeline_checks.ipynb
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              staging_schema: ${var.staging_schema}
+              bronze_schema: ${var.bronze_schema}
+              silver_schema: ${var.silver_schema}
+              gold_schema: ${var.gold_schema}
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "5"
+            dependencies:
+              # By default we just include the .whl file generated for the default package.
+              # See https://docs.databricks.com/dev-tools/bundles/library-dependencies.html
+              # for more information on how to add other libraries.
+              - ../dist/*.whl
