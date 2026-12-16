@@ -17,7 +17,9 @@ packages = [
 [dependency-groups]
 dev = [
     # libraries part of serverless environment
-    "databricks-sdk"
+    "databricks-sdk",
+    # unit testing, see docs/test-plan.md
+    "pytest",
 ]
 
 [build-system]
@@ -26,6 +28,10 @@ build-backend = "hatchling.build"
 
 [tool.ruff]
 line-length = 120
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.databricks.environment]
 environment_version = '6'

@@ -1,0 +1,53 @@
+# Manual test job for the deployed Lakeflow Integrations, exercising the
+# shopsmart.integrations.fx_api connection. See docs/test-plan.md, cases
+# IT-CRA-03, IT-WRA-10, and IT-E2E-16.
+resources:
+  jobs:
+    test_fx_api:
+      name: test_fx_api
+      tasks:
+        # Function: Call REST API through the UC connection and map response fields
+        # to task values.
+        - task_key: fetch_fx_rates
+          environment_key: integration_shopsmart_bundle_lakeflow_intergration_examples_call_rest_api_call_rest_api
+          python_operator_task:
+            main: shopsmart_bundle_lakeflow_intergration.examples.call_rest_api.call_rest_api
+            parameters:
+              - name: connection
+                value: shopsmart.integrations.fx_api
+              - name: path
+                value: latest/USD
+              - name: method
+                value: GET
+              - name: output_mappings
+                value: '{"base_code": "base_code", "usd_to_zar": "rates.ZAR"}'
+        # Sensor: Wait for REST API, chained on the first task's base_code value,
+        # until the response reports result == "success".
+        - task_key: wait_for_rates
+          depends_on:
+            - task_key: fetch_fx_rates
+          environment_key: integration_shopsmart_bundle_lakeflow_intergration_examples_wait_for_rest_api_WaitForRestApi
+          python_operator_task:
+            main: shopsmart_bundle_lakeflow_intergration.examples.wait_for_rest_api.WaitForRestApi
+            parameters:
+              - name: connection
+                value: shopsmart.integrations.fx_api
+              - name: path
+                value: 'latest/{{tasks.fetch_fx_rates.values.base_code}}'
+              - name: success_condition
+                value: 'result == "success"'
+              - name: poll_interval_seconds
+                value: '30'
+              - name: output_mappings
+                value: '{"usd_to_eur": "rates.EUR"}'
+      environments:
+        - environment_key: integration_shopsmart_bundle_lakeflow_intergration_examples_call_rest_api_call_rest_api
+          spec:
+            environment_version: '5'
+            dependencies:
+              - ${workspace.artifact_path}/.internal/shopsmart_bundle_lakeflow_intergration-0.0.1-py3-none-any.whl
+        - environment_key: integration_shopsmart_bundle_lakeflow_intergration_examples_wait_for_rest_api_WaitForRestApi
+          spec:
+            environment_version: '5'
+            dependencies:
+              - ${workspace.artifact_path}/.internal/shopsmart_bundle_lakeflow_intergration-0.0.1-py3-none-any.whl
